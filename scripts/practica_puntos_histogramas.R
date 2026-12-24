@@ -32,20 +32,17 @@ stopifnot(nrow(ventas) == 120,
           sum(ventas$tipo_dia == "Laborable") == 80,
           sum(ventas$tipo_dia == "Fin de semana") == 40)
 
-# ---------------------------------------------------------------------------
-# TODO 2: tablas resumen por tienda y por tipo_dia
-#         Columnas: n, media, mediana, desv, minimo, maximo.
-#         Verifica: 120 registros; 30 por tienda; 80 laborables + 40 de fin de semana.
-#         Pista: group_by(...) |> summarise(n = n(), media = mean(ventas), ...)
-# ---------------------------------------------------------------------------
+# 2. Tablas resumen
+resumen_tienda <- ventas |> group_by(tienda) |> resumir() |> arrange(desc(mediana))
+print(as.data.frame(resumen_tienda), digits = 6)
+print(as.data.frame(ventas |> group_by(tipo_dia) |> resumir()), digits = 6)
+print(as.data.frame(resumir(ventas)), digits = 6)
 
-
-# ---------------------------------------------------------------------------
-# TODO 3: ordena las tiendas por mediana descendente y conviértelas en factor.
-#         Pista: levels = resumen_tienda$tienda (después de arrange(desc(mediana)))
-#         Convierte tipo_dia en factor con niveles c("Laborable", "Fin de semana").
-# ---------------------------------------------------------------------------
-
+# 3. Orden de tiendas y tipos de día
+ventas$tienda <- factor(ventas$tienda, levels = resumen_tienda$tienda)
+ventas$tipo_dia <- factor(ventas$tipo_dia, levels = c("Laborable", "Fin de semana"))
+colores <- c("Laborable" = AZUL, "Fin de semana" = ORO)
+jitter <- position_jitter(width = 0.16, height = 0, seed = 7)
 
 # ---------------------------------------------------------------------------
 # TODO 4: gráfico de puntos por tienda

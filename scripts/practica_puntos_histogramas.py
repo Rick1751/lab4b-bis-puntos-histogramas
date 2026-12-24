@@ -67,13 +67,11 @@ def main():
     assert (ventas.groupby("tienda").size() == 30).all()
     assert ventas["tipo_dia"].value_counts().to_dict() == {"Laborable": 80, "Fin de semana": 40}
 
-    # ------------------------------------------------------------------
-    # TODO 2: tablas resumen por tienda y por tipo_dia
-    #         Columnas: count, mean, median, std, min, max.
-    #         Verifica: 120 registros; 30 por tienda; 80 laborables + 40 de fin de semana.
-    #         Pista: ventas.groupby("tienda")["ventas"].agg([...])
-    # ------------------------------------------------------------------
-
+    # 2. Tablas resumen
+    por_tienda = resumir(ventas, "tienda").sort_values("median", ascending=False)
+    print(por_tienda.round(1))
+    print(resumir(ventas, "tipo_dia").round(1))
+    print(ventas["ventas"].agg(["count", "mean", "median", "std", "min", "max"]).round(1))
 
     # ------------------------------------------------------------------
     # TODO 3: gráfico de puntos por tienda
