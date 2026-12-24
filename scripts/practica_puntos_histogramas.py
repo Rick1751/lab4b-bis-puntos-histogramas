@@ -118,14 +118,24 @@ def main():
     fig.suptitle("Ventas diarias según el tipo de día")
     guardar(fig, "hist_por_tipo_dia")
 
-    # ------------------------------------------------------------------
-    # TODO 8: verificación final
-    #         - Imprime los conteos por bin para 10, 20 y 40
-    #           (np.histogram con el mismo range).
-    #         - Imprime los 3 valores más bajos y los 3 más altos con su fecha.
-    #         - Confirma que hay 6 gráficos en figuras/.
-    # ------------------------------------------------------------------
+    # 8. Conteos por intervalo y días atípicos (regla de 1,5 x RIC dentro de cada grupo)
+    for bins in (10, 20, 40):
+        conteos, _ = np.histogram(valores, bins=bins, range=limites)
+        print(f"{bins} intervalos: {conteos.tolist()}")
+    columnas = ["fecha", "dia_semana", "tienda", "tipo_dia", "ventas", "clientes"]
+    print(ventas.nsmallest(3, "ventas")[columnas])
+    print(ventas.nlargest(3, "ventas")[columnas])
+    for tipo, grupo in ventas.groupby("tipo_dia"):
+        q1, q3 = grupo["ventas"].quantile([0.25, 0.75])
+        ric = q3 - q1
+        fuera = grupo[(grupo["ventas"] < q1 - 1.5 * ric) | (grupo["ventas"] > q3 + 1.5 * ric)]
+        print(f"{tipo}: límites {q1 - 1.5 * ric:.1f} a {q3 + 1.5 * ric:.1f}")
+        print(fuera[columnas])
 
+    figuras = ["puntos_ventas_tienda", "puntos_ventas_tipo_dia", "hist_bins10",
+               "hist_bins20", "hist_bins40", "hist_por_tipo_dia"]
+    assert all((SALIDA / f"{f}.png").exists() for f in figuras)
+    print(f"Listo: 6 gráficos en {SALIDA}/")
 
 
 if __name__ == "__main__":

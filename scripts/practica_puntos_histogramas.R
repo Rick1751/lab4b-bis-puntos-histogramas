@@ -104,11 +104,22 @@ p <- ggplot(ventas, aes(ventas, fill = tipo_dia)) +
   theme_minimal()
 guardar(p, "hist_por_tipo_dia", width = 9.2, height = 4)
 
-# ---------------------------------------------------------------------------
-# TODO 9: verificación final
-#         - Imprime los conteos por bin para 10, 20 y 40 con hist(..., plot = FALSE).
-#         - Imprime los 3 valores más bajos y los 3 más altos con su fecha.
-#         - Confirma que hay 6 gráficos en figuras/.
-# ---------------------------------------------------------------------------
+# 9. Conteos por intervalo y días atípicos (regla de 1,5 x RIC dentro de cada grupo)
+for (b in c(10, 20, 40)) {
+  cat(b, "intervalos:", hist(ventas$ventas, breaks = cortes(b), right = FALSE,
+                             include.lowest = TRUE, plot = FALSE)$counts, "\n")
+}
+columnas <- c("fecha", "dia_semana", "tienda", "tipo_dia", "ventas", "clientes")
+print(head(ventas[order(ventas$ventas), columnas], 3))
+print(head(ventas[order(-ventas$ventas), columnas], 3))
+atipicos <- ventas |>
+  group_by(tipo_dia) |>
+  filter(ventas < quantile(ventas, 0.25) - 1.5 * IQR(ventas) |
+           ventas > quantile(ventas, 0.75) + 1.5 * IQR(ventas)) |>
+  ungroup()
+print(as.data.frame(atipicos[, columnas]))
 
-cat("Listo: revisa los gráficos en figuras/\n")
+figuras <- c("puntos_ventas_tienda", "puntos_ventas_tipo_dia", "hist_bins10",
+             "hist_bins20", "hist_bins40", "hist_por_tipo_dia")
+stopifnot(all(file.exists(file.path("figuras", paste0(figuras, ".png")))))
+cat("Listo: 6 gráficos en figuras/\n")
