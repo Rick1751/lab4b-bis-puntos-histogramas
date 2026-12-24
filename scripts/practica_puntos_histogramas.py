@@ -102,14 +102,21 @@ def main():
     for bins in (10, 20, 40):
         histograma(valores, bins, limites, f"hist_bins{bins}", marcar=bins == 20)
 
-    # ------------------------------------------------------------------
-    # TODO 7: histograma por tipo de día (dos paneles)
-    #         - fig, axes = plt.subplots(1, 2, sharex=True, sharey=True)
-    #         - Mismos bins (20) y el mismo range en los dos paneles.
-    #         - Una línea vertical con la mediana de cada grupo.
-    #         - Guardar "hist_por_tipo_dia".
-    # ------------------------------------------------------------------
-
+    # 7. Histograma por tipo de día
+    fig, axes = plt.subplots(1, 2, figsize=(9.2, 4), sharex=True, sharey=True)
+    for ax, (tipo, color) in zip(axes, COLORES.items()):
+        grupo = ventas.loc[ventas["tipo_dia"] == tipo, "ventas"]
+        ax.hist(grupo, bins=20, range=limites, color=color, edgecolor="white")
+        ax.axvline(grupo.median(), color="black", linestyle="--",
+                   label=f"Mediana: USD {grupo.median():.0f}")
+        ax.set_title(f"{tipo} (n = {len(grupo)})")
+        ax.set_xlabel("Ventas diarias (USD)")
+        ax.legend(fontsize=8)
+    axes[0].set_ylabel("Días-tienda")
+    axes[0].set_xlim(0, 4000)
+    axes[0].set_ylim(0, 30)
+    fig.suptitle("Ventas diarias según el tipo de día")
+    guardar(fig, "hist_por_tipo_dia")
 
     # ------------------------------------------------------------------
     # TODO 8: verificación final

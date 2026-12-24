@@ -90,15 +90,19 @@ p <- histograma(20) +
                           media, mediana))
 guardar(p, "hist_bins20")
 
-# ---------------------------------------------------------------------------
-# TODO 8: histograma por tipo de día (dos paneles)
-#         - aes(x = ventas, fill = tipo_dia) + geom_histogram(bins = 20, ...)
-#         - facet_wrap(~ tipo_dia, ncol = 2)
-#         - geom_vline con la mediana de cada grupo (data = medianas por tipo).
-#         - coord_cartesian(xlim = c(0, 4000), ylim = c(0, 30)).
-#         - Guardar "hist_por_tipo_dia" (width = 9.2, height = 4).
-# ---------------------------------------------------------------------------
-
+# 8. Histograma por tipo de día
+medianas <- ventas |> group_by(tipo_dia) |> summarise(mediana = median(ventas))
+p <- ggplot(ventas, aes(ventas, fill = tipo_dia)) +
+  geom_histogram(breaks = cortes(20), color = "white", closed = "left") +
+  geom_vline(data = medianas, aes(xintercept = mediana), linetype = "dashed") +
+  scale_fill_manual(values = colores, guide = "none") +
+  facet_wrap(~ tipo_dia, ncol = 2) +
+  labs(title = "Ventas diarias según el tipo de día",
+       subtitle = "Línea discontinua: mediana de cada grupo",
+       x = "Ventas diarias (USD)", y = "Días-tienda") +
+  coord_cartesian(xlim = c(0, 4000), ylim = c(0, 30)) +
+  theme_minimal()
+guardar(p, "hist_por_tipo_dia", width = 9.2, height = 4)
 
 # ---------------------------------------------------------------------------
 # TODO 9: verificación final
