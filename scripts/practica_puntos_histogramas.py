@@ -73,17 +73,20 @@ def main():
     print(resumir(ventas, "tipo_dia").round(1))
     print(ventas["ventas"].agg(["count", "mean", "median", "std", "min", "max"]).round(1))
 
-    # ------------------------------------------------------------------
-    # TODO 3: gráfico de puntos por tienda
-    #         - Ordena las tiendas por mediana descendente.
-    #         - Un punto por observación: ax.scatter(x + jitter, ventas)
-    #         - Jitter reproducible: rng = np.random.default_rng(7)
-    #           jitter = rng.uniform(-0.16, 0.16, size=len(ventas))
-    #         - Marca la mediana de cada tienda con un segmento dorado (ax.hlines).
-    #         - Título, xlabel "Tienda", ylabel "Ventas diarias (USD)", ylim (0, 4000).
-    #         - Leyenda con la mediana; guardar "puntos_ventas_tienda".
-    # ------------------------------------------------------------------
+    # 3. Puntos por tienda, ordenadas por mediana
+    orden = por_tienda.index.tolist()
+    x = ventas["tienda"].map({t: i for i, t in enumerate(orden)}).to_numpy()
+    rng = np.random.default_rng(7)  # misma semilla, mismo jitter
+    xj = x + rng.uniform(-0.16, 0.16, size=len(ventas))
 
+    fig, ax = plt.subplots(figsize=(7, 4.2))
+    ax.scatter(xj, ventas["ventas"], color=AZUL, alpha=0.65)
+    posiciones = np.arange(len(orden))
+    ax.hlines(por_tienda["median"], posiciones - 0.25, posiciones + 0.25,
+              color=ORO, linewidth=3, label="Mediana")
+    ejes_puntos(ax, orden, "Ventas diarias por tienda (un punto por día)")
+    ax.legend()
+    guardar(fig, "puntos_ventas_tienda")
 
     # ------------------------------------------------------------------
     # TODO 4: los mismos puntos, coloreados por tipo_dia

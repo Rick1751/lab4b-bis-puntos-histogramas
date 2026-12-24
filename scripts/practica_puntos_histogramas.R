@@ -44,16 +44,16 @@ ventas$tipo_dia <- factor(ventas$tipo_dia, levels = c("Laborable", "Fin de seman
 colores <- c("Laborable" = AZUL, "Fin de semana" = ORO)
 jitter <- position_jitter(width = 0.16, height = 0, seed = 7)
 
-# ---------------------------------------------------------------------------
-# TODO 4: gráfico de puntos por tienda
-#         - geom_jitter(width = 0.16, height = 0, alpha = 0.65, color = AZUL)
-#         - mediana de cada tienda: stat_summary(fun = median, fun.min = median,
-#           fun.max = median, geom = "errorbar", width = 0.5, color = ORO)
-#         - labs(title, x = "Tienda", y = "Ventas diarias (USD)")
-#         - coord_cartesian(ylim = c(0, 4000)) + theme_minimal()
-#         - Guardar "puntos_ventas_tienda".
-# ---------------------------------------------------------------------------
-
+# 4. Puntos por tienda
+p <- ggplot(ventas, aes(tienda, ventas)) +
+  geom_point(position = jitter, alpha = 0.65, color = AZUL) +
+  stat_summary(fun = median, fun.min = median, fun.max = median,
+               geom = "errorbar", width = 0.5, linewidth = 1.2, color = ORO) +
+  labs(title = "Ventas diarias por tienda (un punto por día)",
+       subtitle = "Línea dorada: mediana", x = "Tienda", y = "Ventas diarias (USD)") +
+  coord_cartesian(ylim = c(0, 4000)) +
+  theme_minimal()
+guardar(p, "puntos_ventas_tienda")
 
 # ---------------------------------------------------------------------------
 # TODO 5: los mismos puntos, coloreados por tipo_dia
