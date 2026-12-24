@@ -1,16 +1,7 @@
-# practica_puntos_histogramas.R — Práctica guiada 4b-bis (R)
-# Completa los pasos marcados con TODO. Ejecuta desde la raíz del repositorio:
+# Práctica guiada 4b-bis: puntos e histogramas del piloto Express (R)
+# Ejecutar desde la raíz del repositorio:
 #   Rscript scripts/practica_puntos_histogramas.R
-#
 # Requiere: ggplot2, dplyr.
-#
-# Reglas del buen gráfico que debes aplicar:
-#   - un punto por observación (día de una tienda), no promedios;
-#   - jitter pequeño y reproducible para evitar superposición;
-#   - título que diga qué se muestra y ejes con unidades;
-#   - histogramas comparables: mismos límites y misma escala;
-#   - bins elegidos con criterio y justificados con los conteos;
-#   - gráficos guardados como archivo en figuras/.
 
 library(ggplot2)
 library(dplyr)
@@ -18,18 +9,28 @@ library(dplyr)
 AZUL <- "#205080"
 ORO <- "#8a6d1f"
 
+dir.create("figuras", showWarnings = FALSE)
+
 guardar <- function(p, nombre, width = 7, height = 4.2) {
   ggsave(file.path("figuras", paste0(nombre, ".png")), p,
          width = width, height = height, dpi = 150, bg = "white")
 }
 
-# TODO 0: crea la carpeta figuras/ si no existe.
-#         Pista: dir.create("figuras", showWarnings = FALSE)
+resumir <- function(datos) {
+  summarise(datos, n = n(), media = mean(ventas), mediana = median(ventas),
+            desv = sd(ventas), minimo = min(ventas), maximo = max(ventas),
+            .groups = "drop")
+}
 
-# ---------------------------------------------------------------------------
-# TODO 1: carga data/ventas_express.csv en `ventas` e inspecciona la estructura
-#         Pista: read.csv("data/ventas_express.csv"); str(ventas); head(ventas)
-# ---------------------------------------------------------------------------
+# 1. Carga y verificación
+ventas <- read.csv("data/ventas_express.csv", encoding = "UTF-8")
+str(ventas)
+head(ventas)
+cat("Faltantes:", sum(is.na(ventas)), "\n")
+stopifnot(nrow(ventas) == 120,
+          all(table(ventas$tienda) == 30),
+          sum(ventas$tipo_dia == "Laborable") == 80,
+          sum(ventas$tipo_dia == "Fin de semana") == 40)
 
 # ---------------------------------------------------------------------------
 # TODO 2: tablas resumen por tienda y por tipo_dia
@@ -38,11 +39,13 @@ guardar <- function(p, nombre, width = 7, height = 4.2) {
 #         Pista: group_by(...) |> summarise(n = n(), media = mean(ventas), ...)
 # ---------------------------------------------------------------------------
 
+
 # ---------------------------------------------------------------------------
 # TODO 3: ordena las tiendas por mediana descendente y conviértelas en factor.
 #         Pista: levels = resumen_tienda$tienda (después de arrange(desc(mediana)))
 #         Convierte tipo_dia en factor con niveles c("Laborable", "Fin de semana").
 # ---------------------------------------------------------------------------
+
 
 # ---------------------------------------------------------------------------
 # TODO 4: gráfico de puntos por tienda
@@ -54,6 +57,7 @@ guardar <- function(p, nombre, width = 7, height = 4.2) {
 #         - Guardar "puntos_ventas_tienda".
 # ---------------------------------------------------------------------------
 
+
 # ---------------------------------------------------------------------------
 # TODO 5: los mismos puntos, coloreados por tipo_dia
 #         - aes(color = tipo_dia) + scale_color_manual(values = c("Laborable" = AZUL,
@@ -61,6 +65,7 @@ guardar <- function(p, nombre, width = 7, height = 4.2) {
 #         - Leyenda con labs(color = "Tipo de día").
 #         - Guardar "puntos_ventas_tipo_dia".
 # ---------------------------------------------------------------------------
+
 
 # ---------------------------------------------------------------------------
 # TODO 6: histogramas de 10 y 40 intervalos
@@ -70,12 +75,14 @@ guardar <- function(p, nombre, width = 7, height = 4.2) {
 #         - Guardar "hist_bins10" y "hist_bins40".
 # ---------------------------------------------------------------------------
 
+
 # ---------------------------------------------------------------------------
 # TODO 7: histograma elegido (20 intervalos) con media y mediana
 #         - geom_vline(xintercept = media, color = ORO) y otra discontinua para la mediana.
 #         - subtitle que explique qué línea es cuál.
 #         - Guardar "hist_bins20".
 # ---------------------------------------------------------------------------
+
 
 # ---------------------------------------------------------------------------
 # TODO 8: histograma por tipo de día (dos paneles)
@@ -85,6 +92,7 @@ guardar <- function(p, nombre, width = 7, height = 4.2) {
 #         - coord_cartesian(xlim = c(0, 4000), ylim = c(0, 30)).
 #         - Guardar "hist_por_tipo_dia" (width = 9.2, height = 4).
 # ---------------------------------------------------------------------------
+
 
 # ---------------------------------------------------------------------------
 # TODO 9: verificación final
