@@ -65,22 +65,30 @@ p <- ggplot(ventas, aes(tienda, ventas, color = tipo_dia)) +
   theme_minimal()
 guardar(p, "puntos_ventas_tipo_dia")
 
-# ---------------------------------------------------------------------------
-# TODO 6: histogramas de 10 y 40 intervalos
-#         - geom_histogram(bins = b, boundary = limites[1], fill = AZUL, color = "white")
-#         - limites <- range(ventas$ventas) para que todos los gráficos sean comparables.
-#         - coord_cartesian(xlim = c(0, 4000)).
-#         - Guardar "hist_bins10" y "hist_bins40".
-# ---------------------------------------------------------------------------
+# 6 y 7. Histogramas con límites comunes; el de 20 intervalos marca media y mediana
+limites <- range(ventas$ventas)
+cortes <- function(b) seq(limites[1], limites[2], length.out = b + 1)
 
+histograma <- function(b) {
+  ggplot(ventas, aes(ventas)) +
+    geom_histogram(breaks = cortes(b), fill = AZUL, color = "white", closed = "left") +
+    labs(title = paste0("Distribución de ventas diarias (", b, " intervalos)"),
+         x = "Ventas diarias (USD)", y = "Días-tienda") +
+    coord_cartesian(xlim = c(0, 4000)) +
+    theme_minimal()
+}
 
-# ---------------------------------------------------------------------------
-# TODO 7: histograma elegido (20 intervalos) con media y mediana
-#         - geom_vline(xintercept = media, color = ORO) y otra discontinua para la mediana.
-#         - subtitle que explique qué línea es cuál.
-#         - Guardar "hist_bins20".
-# ---------------------------------------------------------------------------
+guardar(histograma(10), "hist_bins10")
+guardar(histograma(40), "hist_bins40")
 
+media <- mean(ventas$ventas)
+mediana <- median(ventas$ventas)
+p <- histograma(20) +
+  geom_vline(xintercept = media, color = ORO, linewidth = 1) +
+  geom_vline(xintercept = mediana, linetype = "dashed", linewidth = 1) +
+  labs(subtitle = sprintf("Línea dorada: media (USD %.0f). Línea discontinua: mediana (USD %.0f)",
+                          media, mediana))
+guardar(p, "hist_bins20")
 
 # ---------------------------------------------------------------------------
 # TODO 8: histograma por tipo de día (dos paneles)

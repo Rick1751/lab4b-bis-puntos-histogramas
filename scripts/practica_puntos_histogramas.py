@@ -96,21 +96,11 @@ def main():
     ax.legend(handles=marcas, title="Tipo de día")
     guardar(fig, "puntos_ventas_tipo_dia")
 
-    # ------------------------------------------------------------------
-    # TODO 5: histogramas de 10 y 40 intervalos
-    #         - Mismos límites en los dos: range=(ventas.min(), ventas.max()).
-    #         - Título, xlabel "Ventas diarias (USD)", ylabel "Días", xlim (0, 4000).
-    #         - Guardar "hist_bins10" y "hist_bins40".
-    # ------------------------------------------------------------------
-
-
-    # ------------------------------------------------------------------
-    # TODO 6: histograma elegido (20 intervalos) con media y mediana
-    #         - ax.axvline para la media (línea sólida) y la mediana (discontinua).
-    #         - Leyenda con los valores redondeados.
-    #         - Guardar "hist_bins20".
-    # ------------------------------------------------------------------
-
+    # 5 y 6. Histogramas con límites comunes; el de 20 intervalos marca media y mediana
+    valores = ventas["ventas"]
+    limites = (valores.min(), valores.max())
+    for bins in (10, 20, 40):
+        histograma(valores, bins, limites, f"hist_bins{bins}", marcar=bins == 20)
 
     # ------------------------------------------------------------------
     # TODO 7: histograma por tipo de día (dos paneles)
