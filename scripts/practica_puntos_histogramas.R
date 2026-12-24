@@ -55,14 +55,15 @@ p <- ggplot(ventas, aes(tienda, ventas)) +
   theme_minimal()
 guardar(p, "puntos_ventas_tienda")
 
-# ---------------------------------------------------------------------------
-# TODO 5: los mismos puntos, coloreados por tipo_dia
-#         - aes(color = tipo_dia) + scale_color_manual(values = c("Laborable" = AZUL,
-#           "Fin de semana" = ORO))
-#         - Leyenda con labs(color = "Tipo de día").
-#         - Guardar "puntos_ventas_tipo_dia".
-# ---------------------------------------------------------------------------
-
+# 5. Puntos por tipo de día
+p <- ggplot(ventas, aes(tienda, ventas, color = tipo_dia)) +
+  geom_point(position = jitter, alpha = 0.65) +
+  scale_color_manual(values = colores) +
+  labs(title = "Ventas diarias por tienda y tipo de día", color = "Tipo de día",
+       x = "Tienda", y = "Ventas diarias (USD)") +
+  coord_cartesian(ylim = c(0, 4000)) +
+  theme_minimal()
+guardar(p, "puntos_ventas_tipo_dia")
 
 # ---------------------------------------------------------------------------
 # TODO 6: histogramas de 10 y 40 intervalos
